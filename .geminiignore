@@ -10,3 +10,6 @@ outputs/
 *.parquet
 *.pkl
 *.joblib
+
+# Marimo cached session outputs (contains rendered data/charts)
+__marimo__/

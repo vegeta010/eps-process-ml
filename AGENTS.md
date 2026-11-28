@@ -8,7 +8,14 @@
 ## Data Privacy & Safe Inspection
 - Read `data/schema.json`, `data/quality_summary.json`, and `config/process_config.yaml` to understand the dataset structure.
 - **Never** read files in `data/raw/`, `data/processed/`, `models/`, or `outputs/` directly into AI context, and **never** print raw batch rows or proprietary numeric values to stdout.
-- Keep `data/raw/`, `data/processed/`, `models/`, and `outputs/` excluded via `.gitignore` and `.geminiignore`.
+- Keep `data/raw/`, `data/processed/`, `data/*.json`, `models/`, and `outputs/` excluded via `.gitignore`, and keep `data/raw/`, `data/processed/`, `models/`, and `outputs/` excluded via `.geminiignore`.
+
+## Interactive Notebooks (`marimo-pair`)
+- Keep exploratory notebooks in `notebooks/` separate from production pipeline scripts in `src/`.
+- Always resolve data paths relative to `Path(__file__).resolve().parent.parent` so notebooks work regardless of the current working directory.
+- `notebooks/*.py` may load `data/processed/master_batches.parquet` locally for interactive browser rendering (tables, DuckDB SQL, Plotly charts), while raw Excel workbooks in `data/raw/` remain strictly isolated.
+- During `marimo-pair` sessions, keep agent-side kernel inspections limited to schemas, `.describe()`, and aggregate SQL outputs—never dump raw batch rows or free-text comments into agent context.
+- For low-RAM (8 GB) discipline, prefer `native` or `polars` SQL output types in marimo Settings and avoid keeping extra browser tabs open alongside `agy`.
 
 ## Process Modeling Guardrails
 1. **No Target Leakage:** Strictly exclude downstream or post-stage measurements when predicting an upstream or total-cycle KPI (e.g., never use final QC moisture or post-cooling duration to predict polymerization stage time).
