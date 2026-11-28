@@ -1,0 +1,236 @@
+# EPS Process ML Configuration
+# Mapped from data/schema.json (PRODUCTION FMS 2nd SHEET.xlsx & Qty Data.xlsx).
+# Contains structural metadata, standardized column roles, and engineering guardrails only (no raw batch data).
+
+workbooks:
+  fms_workbook: "PRODUCTION FMS 2nd SHEET.xlsx"
+  qc_workbook: "Qty Data.xlsx"
+  sheets:
+    fms:
+      workbook: "PRODUCTION FMS 2nd SHEET.xlsx"
+      sheet: "FMS"
+      header_row: 6
+      role: "primary"
+    log_wk:
+      workbook: "PRODUCTION FMS 2nd SHEET.xlsx"
+      sheet: "LOG W.K"
+      header_row: 1
+      role: "stage_durations"
+    cooling_water:
+      workbook: "PRODUCTION FMS 2nd SHEET.xlsx"
+      sheet: "Cooling Water Analysis Sheet"
+      header_row: 0
+      role: "utility_context"
+    steam_pressure:
+      workbook: "PRODUCTION FMS 2nd SHEET.xlsx"
+      sheet: "STEAM PRESSURE"
+      header_row: 0
+      role: "utility_context"
+    washing_kettle:
+      workbook: "PRODUCTION FMS 2nd SHEET.xlsx"
+      sheet: "WASHING KETTLE DATA"
+      header_row: 0
+      role: "downstream"
+    reactor_qc:
+      workbook: "Qty Data.xlsx"
+      sheet: "Reactor Data"
+      header_row: 0
+      role: "batch_qc"
+    before_boxup:
+      workbook: "Qty Data.xlsx"
+      sheet: "Before Boxup Reactor"
+      header_row: 0
+      role: "mid_batch_qc"
+    pentane_reactor:
+      workbook: "Qty Data.xlsx"
+      sheet: "Pentane Form (reactor)"
+      header_row: 0
+      role: "batch_qc"
+    after_lotting:
+      workbook: "Qty Data.xlsx"
+      sheet: "After loting Testings"
+      header_row: 1
+      role: "post_lotting_qc"
+
+join:
+  primary_keys: ["batch_no", "reactor_no"]
+  fallback_key: "batch_no"
+  timestamp_col: "batch_start_time"
+
+# 4-way feature classification (standardized snake_case names produced by 02_build_master.py)
+features:
+  # Pre-batch controllable recipe levers (eligible for Stage 4 Optuna setpoint optimization)
+  recipe_controllable:
+    - "chem_dm_water_fix"
+    - "chem_4a_1st_fix"
+    - "chem_5h_fix"
+    - "chem_5t_1st_var"
+    - "chem_sm_monomer"
+    - "chem_6a_bpo75"
+    - "chem_6b_tbpb"
+    - "chem_8d_polywax"
+    - "chem_8d_sasol_wax"
+    - "chem_8d1_viscowax"
+    - "chem_3d_triglyceride"
+    - "chem_10d_perkadox"
+    - "chem_5g_sodium_bisulfite"
+    - "chem_10h_brominated_sp"
+    - "chem_5p"
+    - "chem_amsd"
+    - "chem_5g_90c_add"
+    - "chem_4a_2nd_kg"
+    - "chem_5t_2nd_kg"
+    - "chem_9b_pentane_kg"
+    - "final_cooling_mode"
+
+  # Mid-batch operator adjustments & emergency stabilizer doses (potentially confounded; do NOT blindly optimize)
+  in_batch_interventions:
+    - "interv_cc3"
+    - "interv_5t_1st_solid"
+    - "interv_5t_1st_liquid"
+    - "pushing_temp_slurry_c"
+    - "pushing_temp_normal_c"
+    - "fms_temp_60_to_90_c"
+    - "fms_temp_5g_add_c"
+
+  # Uncontrolled batch context known at or before batch start (or utility background)
+  context:
+    - "reactor_no"
+    - "beads_type"
+    - "batch_type"
+    - "shift"
+    - "operator_start"
+    - "shift_incharge_start"
+    - "washing_kettle_id"
+    - "batch_start_hour"
+    - "batch_start_dow"
+    - "batch_start_month"
+    - "batch_changeover_min"
+    - "rx_changeover_min"
+    - "cw_pre2h_inlet_temp_c"
+    - "cw_pre2h_outlet_temp_c"
+    - "cw_pre8h_inlet_temp_c"
+    - "cw_pre8h_outlet_temp_c"
+    - "steam_pre2h_pressure_mean"
+    - "steam_pre2h_pressure_min"
+    - "steam_pre8h_pressure_mean"
+    - "steam_pre8h_pressure_min"
+
+  # Mid-batch utility / stage readings (usable ONLY for downstream stage diagnostics, NOT pre-batch recipe models)
+  mid_batch_telemetry:
+    - "cw_batch_inlet_temp_mean_c"
+    - "cw_batch_outlet_temp_mean_c"
+    - "cw_batch_delta_t_mean_c"
+    - "steam_batch_pressure_mean"
+    - "steam_batch_pressure_min"
+    - "fms_steam_dcs_60_90"
+    - "fms_steam_dcs_90_60m"
+    - "fms_steam_dcs_90_120m"
+    - "fms_steam_dcs_90_180m"
+    - "fms_steam_dcs_bead_growth"
+    - "fms_steam_dcs_2nd_heat"
+    - "fms_steam_dcs_3rd_heat"
+    - "fms_steam_dcs_maint_121"
+    - "fms_steam_dcs_cool_slurry"
+    - "fms_steam_dcs_cool_normal"
+    - "boxup_mbs"
+    - "boxup_powder"
+    - "boxup_odd_shapes"
+
+  # Strictly excluded from all pre-batch model features (target leakage)
+  downstream_leakage:
+    - "actual_cycle_min"
+    - "standard_cycle_min"
+    - "cycle_diff_min"
+    - "sum_stage_min"
+    - "stage_dm_water_charge_min"
+    - "stage_dm_chem_charge_min"
+    - "stage_agitator_ph_min"
+    - "stage_sm_charge_min"
+    - "stage_sm_chem_charge_min"
+    - "stage_heat_60_to_90_min"
+    - "stage_hold_90_60m_min"
+    - "stage_add_5g_min"
+    - "stage_bead_growth_120m_min"
+    - "stage_bead_growth_180m_min"
+    - "stage_bead_growth_hardening_min"
+    - "stage_manhole_boxup_min"
+    - "stage_pentane_charge_min"
+    - "stage_heat_90_to_108_min"
+    - "stage_heat_108_to_121_min"
+    - "stage_maintain_121_min"
+    - "stage_cool_slurry_min"
+    - "stage_cool_normal_min"
+    - "stage_final_cooling_min"
+    - "stage_batch_holding_min"
+    - "stage_push_to_wk_min"
+    - "wk_initial_level"
+    - "wk_final_level"
+    - "wk_residence_min"
+    - "qc_mbs"
+    - "qc_powder"
+    - "qc_odd_shapes"
+    - "qc_yield_221"
+    - "qc_yield_321"
+    - "qc_yield_422"
+    - "qc_yield_522"
+    - "qc_yield_624"
+    - "qc_pentane_pct"
+    - "lot_pentane_pct_mean"
+    - "lot_density_gpl_mean"
+    - "lot_molecular_wt_mean"
+    - "lot_rmtv_ppm_mean"
+
+targets:
+  primary_cycle_kpi: "actual_cycle_min"
+  secondary_cycle_kpis:
+    - "stage_heat_60_to_90_min"
+    - "stage_bead_growth_hardening_min"
+    - "stage_heat_108_to_121_min"
+    - "stage_cool_slurry_min"
+    - "stage_batch_holding_min"
+  quality_kpis:
+    - "qc_mbs"
+    - "qc_yield_422"
+    - "qc_yield_321"
+    - "qc_pentane_pct"
+    - "lot_pentane_pct_mean"
+    - "lot_molecular_wt_mean"
+    - "lot_density_gpl_mean"
+    - "lot_rmtv_ppm_mean"
+  # Approved engineering spec limits per Beads Type for Stage 4/5 optimization
+  grade_specs:
+    BP:
+      qc_mbs: {min: 0.80, max: 1.00}
+      qc_yield_422: {min: 65.0}
+      lot_pentane_pct_mean: {min: 6.4, max: 7.2}
+      lot_density_gpl_mean: {min: 11.4, max: 13.0}
+      lot_rmtv_ppm_mean: {max: 2400.0}
+
+modeling:
+  holdout_fraction: 0.20
+  cv_splits: 5
+  bootstrap_n: 25
+  slice_columns: ["beads_type", "reactor_no"]
+  monotone_constraints: {}
+  lgbm_defaults:
+    max_depth: 3
+    min_child_samples: 20
+    learning_rate: 0.03
+    n_estimators: 160
+    subsample: 0.8
+    colsample_bytree: 0.8
+
+optimization:
+  target_beads_type: "BP"
+  target_reactors: ["R1", "R2", "R3", "R4"]
+  wax_regime: "Sasol_Wax"            # Current operating regime (chem_8d_sasol_wax > 0, chem_8d_polywax == 0)
+  cooling_mode: "Slurry Cooler"
+  primary_objective: "process_cycle_excl_holding_min"
+  marginal_quantiles: [0.05, 0.95]
+  ood_max_percentile: 0.95
+  risk_ucb_quantile: 0.80
+  n_trials: 400
+  top_k_candidates: 5
+  hard_bounds: {}
+  ratio_constraints: []

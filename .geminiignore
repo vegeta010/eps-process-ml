@@ -1,0 +1,12 @@
+# Keep proprietary plant data, trained models, and generated outputs out of AI indexing
+data/raw/
+data/processed/
+models/
+outputs/
+*.xlsx
+*.xlsm
+*.xls
+*.xlsb
+*.parquet
+*.pkl
+*.joblib

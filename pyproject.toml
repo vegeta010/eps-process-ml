@@ -1,0 +1,31 @@
+[project]
+name = "eps-process-ml"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Varun", email = "iamstudent50@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "fastexcel>=0.21.0",
+    "lightgbm>=4.7.0",
+    "matplotlib>=3.11.2",
+    "openpyxl>=3.1.5",
+    "optuna>=5.1.0",
+    "polars>=2.2.0",
+    "pyarrow>=26.0.1",
+    "pyyaml>=6.0.4",
+    "scikit-learn>=1.9.1",
+    "seaborn>=0.13.2",
+    "shap>=0.54.1",
+    "xgboost>=3.4.1",
+    "xlsxwriter>=3.3.4",
+]
+
+[project.scripts]
+eps-process-ml = "eps_process_ml:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"

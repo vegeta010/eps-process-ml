@@ -1,0 +1,25 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+
+# Proprietary plant data, derived metadata JSONs, models, and generated outputs
+data/raw/
+data/processed/
+data/*.json
+models/
+outputs/
+*.xlsx
+*.xlsm
+*.xls
+*.xlsb
+*.parquet
+*.pkl
+*.joblib
