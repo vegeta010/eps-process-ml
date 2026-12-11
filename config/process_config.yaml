@@ -31,6 +31,21 @@ workbooks:
       sheet: "WASHING KETTLE DATA"
       header_row: 0
       role: "downstream"
+    wk_level:
+      workbook: "PRODUCTION FMS 2nd SHEET.xlsx"
+      sheet: "WK - Level Data"
+      header_row: 0
+      role: "downstream_level"
+    finishing_line:
+      workbook: "PRODUCTION FMS 2nd SHEET.xlsx"
+      sheet: "5"
+      header_row: 2
+      role: "downstream_finishing"
+    off_spec_fines:
+      workbook: "PRODUCTION FMS 2nd SHEET.xlsx"
+      sheet: "Daily Off Spec_Fines Report"
+      header_row: 0
+      role: "downstream_fines"
     reactor_qc:
       workbook: "Qty Data.xlsx"
       sheet: "Reactor Data"
@@ -205,6 +220,10 @@ targets:
       qc_yield_422: {min: 65.0}
       lot_pentane_pct_mean: {min: 6.4, max: 7.2}
       lot_density_gpl_mean: {min: 11.4, max: 13.0}
+      lot_rmtv_ppm_mean: {max: 2400.0}
+    FR:
+      lot_molecular_wt_mean: {min: 220000.0, max: 270000.0}
+      lot_pentane_pct_mean: {min: 6.0, max: 7.0}
       lot_rmtv_ppm_mean: {max: 2400.0}
 
 modeling:
